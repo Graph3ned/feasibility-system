@@ -234,7 +234,10 @@ class DataCollectionSimulator:
                 data = pd.read_excel(dataset_file, engine='openpyxl')
                 data.columns = data.columns.str.strip()
                 if "Barangay" in data.columns and "Main Office - Barangay" in data.columns:
-                    data.loc[data["Barangay"].isna(), "Barangay"] = data.loc[data["Barangay"].isna(), "Main Office - Barangay"]
+                    # Use Main Office - Barangay as primary address source.
+                    main_office = data["Main Office - Barangay"].astype(str).str.strip()
+                    has_main_office = data["Main Office - Barangay"].notna() & (main_office != "")
+                    data.loc[has_main_office, "Barangay"] = data.loc[has_main_office, "Main Office - Barangay"]
                 if "Business Type > Subcategory" in data.columns and "Business_Type" not in data.columns:
                     data["Business_Type"] = data["Business Type > Subcategory"].astype(str).str.split(">").str[0].str.strip()
                     data["Business_Subcategory"] = data["Business Type > Subcategory"].astype(str).str.split(">").str[-1].str.strip()
@@ -798,8 +801,10 @@ def train_model_with_dataset():
         if missing:
             return {'success': False, 'error': f'Missing required columns: {", ".join(missing)}'}
         
-        # Fill missing Barangay with Main Office
-        data.loc[data['Barangay'].isna(), 'Barangay'] = data.loc[data['Barangay'].isna(), 'Main Office - Barangay']
+        # Use Main Office - Barangay as primary address source.
+        main_office = data['Main Office - Barangay'].astype(str).str.strip()
+        has_main_office = data['Main Office - Barangay'].notna() & (main_office != '')
+        data.loc[has_main_office, 'Barangay'] = data.loc[has_main_office, 'Main Office - Barangay']
         
         # Create target variable (based on investment)
         median_investment = data["New Capital investment"].median()
@@ -1093,7 +1098,7 @@ def upload_dataset():
                     data['Business_Subcategory'] = split_series.str[-1].str.strip()
             
             # Required columns from your cleaned dataset
-            required_columns = ['Barangay', 'Population', 'Business', 'New Capital investment', 'Main Office - Barangay']
+            required_columns = ['Population', 'Business', 'New Capital investment', 'Main Office - Barangay']
             
             # Check if required columns exist
             missing_columns = [col for col in required_columns if col not in data.columns]
@@ -1102,6 +1107,14 @@ def upload_dataset():
                 flash(f'Missing required columns: {", ".join(missing_columns)}', 'danger')
                 os.remove(filepath)
                 return redirect(url_for('admin_dashboard'))
+
+            # Use Main Office - Barangay as the primary address field.
+            if 'Barangay' not in data.columns:
+                data['Barangay'] = data['Main Office - Barangay']
+            else:
+                main_office = data['Main Office - Barangay'].astype(str).str.strip()
+                has_main_office = data['Main Office - Barangay'].notna() & (main_office != '')
+                data.loc[has_main_office, 'Barangay'] = data.loc[has_main_office, 'Main Office - Barangay']
             
             # Save normalized dataset (preserves Business_Type/Business_Subcategory if provided)
             data.to_excel('data_cleaned.xlsx', index=False, engine='openpyxl')
