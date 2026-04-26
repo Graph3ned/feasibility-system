@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feasibility Report - Business DSS</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    :root {
+      --primary: #00695c;
+      --primary-dark: #004d40;
+      --success: #2e7d32;
+      --warning: #f57c00;
+      --danger: #c62828;
+      --bg-light: #f8fafb;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f8fafb 0%, #e8f5e9 100%);
+      color: #2c3e50;
+    }
+
+    .navbar {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+      padding: 16px 0;
+    }
+
+    .navbar-brand {
+      color: white !important;
+      font-weight: 700;
+      font-size: 1.5rem;
+    }
+
+    .btn-new-analysis {
+      background: white;
+      color: var(--primary);
+      border: none;
+      padding: 8px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .btn-new-analysis:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .container-fluid {
+      max-width: 1400px;
+      padding: 32px 20px;
+    }
+
+    .report-header {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      margin-bottom: 32px;
+    }
+
+    .report-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    .report-meta {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 2px solid #e9ecef;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #666;
+    }
+
+    .meta-item i {
+      color: var(--primary);
+    }
+
+    .meta-item strong {
+      color: #333;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      border-top: 4px solid var(--primary);
+      transition: transform 0.3s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .stat-icon {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, var(--primary) 0%, #00897b 100%);
+      color: white;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 16px;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      color: #666;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .section-card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 3px solid var(--primary);
+    }
+
+    .recommendation-card {
+      background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+      border: 2px solid #e9ecef;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .recommendation-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 6px;
+      height: 100%;
+      background: linear-gradient(180deg, var(--success) 0%, #66bb6a 100%);
+    }
+
+    .recommendation-card.rank-2::before {
+      background: linear-gradient(180deg, var(--warning) 0%, #ffa726 100%);
+    }
+
+    .recommendation-card.rank-3::before {
+      background: linear-gradient(180deg, #2196f3 0%, #64b5f6 100%);
+    }
+
+    .recommendation-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .rank-badge {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--success) 0%, #66bb6a 100%);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .rank-badge.rank-2 {
+      background: linear-gradient(135deg, var(--warning) 0%, #ffa726 100%);
+    }
+
+    .rank-badge.rank-3 {
+      background: linear-gradient(135deg, #2196f3 0%, #64b5f6 100%);
+    }
+
+    .recommendation-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 16px;
+      padding-right: 60px;
+    }
+
+    .recommendation-location {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .score-display {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: 2px solid #e9ecef;
+      font-weight: 600;
+    }
+
+    .score-number {
+      font-size: 1.5rem;
+      color: var(--success);
+    }
+
+    .recommendation-body {
+      display: grid;
+      gap: 16px;
+    }
+
+    .info-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .info-label {
+      font-weight: 600;
+      color: #666;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 140px;
+    }
+
+    .info-value {
+      color: #333;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge.bg-success {
+      background: linear-gradient(135deg, var(--success) 0%, #66bb6a 100%) !important;
+    }
+
+    .badge.bg-warning {
+      background: linear-gradient(135deg, var(--warning) 0%, #ffa726 100%) !important;
+    }
+
+    .badge.bg-danger {
+      background: linear-gradient(135deg, var(--danger) 0%, #e57373 100%) !important;
+    }
+
+    .risk-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .risk-list li {
+      padding: 8px 12px;
+      background: #fff3cd;
+      border-left: 3px solid #ffc107;
+      margin-bottom: 8px;
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+
+    .risk-list li i {
+      color: #ff9800;
+      margin-right: 8px;
+    }
+
+    /* ROI quality color classes */
+    .roi-excellent {
+      color: #2e7d32;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .roi-good {
+      color: #2c3e50;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .roi-satisfactory {
+      color: #f57c00;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .roi-fair {
+      color: #e65100;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .roi-poor {
+      color: #c62828;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    #map {
+      height: 600px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .map-legend {
+      background: white;
+      padding: 15px 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      margin-bottom: 15px;
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .legend-color {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+    }
+
+    .legend-color.high {
+      background: linear-gradient(135deg, #2e7d32, #66bb6a);
+      border: 2px solid #1b5e20;
+    }
+
+    .legend-color.medium {
+      background: linear-gradient(135deg, #f57c00, #ffb74d);
+      border: 2px solid #e65100;
+    }
+
+    .legend-color.low {
+      background: linear-gradient(135deg, #c62828, #ef5350);
+      border: 2px solid #b71c1c;
+    }
+
+    .legend-color.top {
+      background: linear-gradient(135deg, #00695c, #009688);
+      border: 2px solid #004d40;
+    }
+
+    /* Map label styles */
+    .feasibility-label {
+      background: transparent;
+      border: none;
+    }
+
+    .feasibility-label div {
+      transition: all 0.2s ease;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* Ensure markers are clickable */
+    .leaflet-marker-icon {
+      pointer-events: none !important;
+    }
+
+    .leaflet-interactive {
+      cursor: pointer !important;
+    }
+
+    /* Popup styles */
+    .feasibility-marker-popup {
+      min-width: 280px;
+    }
+
+    .feasibility-marker-popup h6 {
+      margin: 0 0 15px 0;
+      font-weight: 700;
+      padding-bottom: 10px;
+      border-bottom: 3px solid;
+    }
+
+    .feasibility-marker-popup table {
+      width: 100%;
+      font-size: 0.9rem;
+    }
+
+    .feasibility-marker-popup td {
+      padding: 5px 0;
+    }
+
+    .feasibility-marker-popup .feasibility-badge {
+      padding: 8px;
+      border-radius: 6px;
+      color: white;
+      font-weight: 600;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .feasibility-marker-popup .top-indicator {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #ccc;
+      font-size: 0.9rem;
+    }
+
+    /* Ensure popups appear above labels */
+    .leaflet-popup {
+      z-index: 2000 !important;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    .table {
+      margin: 0;
+    }
+
+    .table thead th {
+      background: linear-gradient(135deg, var(--primary) 0%, #00897b 100%);
+      color: white;
+      border: none;
+      padding: 16px 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+    }
+
+    .table tbody td {
+      padding: 14px 12px;
+      vertical-align: middle;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .table tbody tr:hover {
+      background-color: #f8f9fa;
+    }
+
+    .model-info {
+      background: #e3f2fd;
+      border-left: 4px solid #2196f3;
+      padding: 20px;
+      border-radius: 8px;
+    }
+
+    .model-info h6 {
+      color: #1976d2;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .model-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .metric-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .metric-item i {
+      color: #2196f3;
+    }
+
+    .btn-download {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s;
+    }
+
+    .btn-download:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 105, 92, 0.3);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .analysis-breakdown {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 2px dashed #e0e0e0;
+      animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .breakdown-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .breakdown-item {
+      background: white;
+      border: 2px solid #e9ecef;
+      border-radius: 12px;
+      padding: 16px;
+      transition: all 0.3s;
+    }
+
+    .breakdown-item:hover {
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(0, 105, 92, 0.1);
+    }
+
+    .breakdown-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .breakdown-header i {
+      color: var(--primary);
+    }
+
+    .breakdown-score {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    .breakdown-bar {
+      height: 12px;
+      background: #e9ecef;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .breakdown-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary) 0%, #00897b 100%);
+      border-radius: 6px;
+      transition: width 0.6s ease-out;
+    }
+
+    .breakdown-detail {
+      font-size: 0.85rem;
+      color: #666;
+    }
+
+    .btn-outline-primary {
+      border: 2px solid var(--primary);
+      color: var(--primary);
+      background: white;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .btn-outline-primary:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .feasibility-label div {
+        font-size: 10px !important;
+        padding: 2px 6px !important;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .recommendation-header {
+        flex-direction: column;
+      }
+
+      .rank-badge {
+        position: static;
+        margin-bottom: 12px;
+      }
+    }
+
+    @media print {
+
+      .navbar,
+      .action-buttons,
+      .btn-download,
+      .btn-new-analysis {
+        display: none !important;
+      }
+
+      body {
+        background: white;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="container-fluid">
+      <span class="navbar-brand">
+        <i class="fas fa-chart-line"></i> Business Feasibility Report
+      </span>
+      <a href="/" class="btn-new-analysis">
+        <i class="fas fa-plus"></i> New Analysis
+      </a>
+    </div>
+  </nav>
+
+  <div class="container-fluid">
+    <!-- Report Header -->
+    <div class="report-header">
+      <div class="report-title">
+        <i class="fas fa-file-chart"></i> Feasibility Analysis Report
+      </div>
+      <p class="text-muted mb-0">Comprehensive site recommendation for business establishment in Barobo</p>
+
+      <div class="report-meta">
+        <div class="meta-item">
+          <i class="fas fa-calendar"></i>
+          <span><strong>Date:</strong> {{ report.input_parameters.analysis_date }}</span>
+        </div>
+        <div class="meta-item">
+          <i class="fas fa-store"></i>
+          <span><strong>Business Type:</strong> {{ report.input_parameters.business_type }}</span>
+        </div>
+        <div class="meta-item">
+          <i class="fas fa-tags"></i>
+          <span><strong>Subcategory:</strong> {{ report.input_parameters.business_subcategory }}</span>
+        </div>
+        <div class="meta-item">
+          <i class="fas fa-money-bill-wave"></i>
+          <span><strong>Capital:</strong> {{ report.input_parameters.capital_investment }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Statistics -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-map-marked-alt"></i></div>
+        <div class="stat-value">{{ report.analysis_summary.total_locations }}</div>
+        <div class="stat-label">Locations Analyzed</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-trophy"></i></div>
+        <div class="stat-value">{{ report.analysis_summary.best_location }}</div>
+        <div class="stat-label">Top Recommendation</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+        <div class="stat-value">{{ report.analysis_summary.high_feasibility_count }}</div>
+        <div class="stat-label">High Feasibility Sites</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-chart-bar"></i></div>
+        <div class="stat-value">{{ report.analysis_summary.average_score }}</div>
+        <div class="stat-label">Average Score</div>
+      </div>
+    </div>
+
+    <!-- Top Recommendations -->
+    <div class="section-card">
+      <h2 class="section-title">
+        <i class="fas fa-medal"></i>
+        Top 3 Site Recommendations
+      </h2>
+
+      {% for rec in report.top_recommendations %}
+      <div class="recommendation-card rank-{{ rec.rank }}">
+        <div class="rank-badge rank-{{ rec.rank }}">#{{ rec.rank }}</div>
+
+        <div class="recommendation-header">
+          <div>
+            <div class="recommendation-location">
+              <i class="fas fa-map-pin"></i> {{ rec.barangay }}
+            </div>
+            <div class="score-display">
+              <span class="score-number">{{ rec.score }}</span>
+              <span>/100</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="recommendation-body">
+          <div class="info-row">
+            <div class="info-label">
+              <i class="fas fa-clipboard-check"></i>
+              Feasibility Status:
+            </div>
+            <div class="info-value">
+              {% if rec.feasibility == 'High' %}
+              <span class="badge bg-success"><i class="fas fa-check"></i> {{ rec.feasibility }} Feasibility</span>
+              {% elif rec.feasibility == 'Medium' %}
+              <span class="badge bg-warning"><i class="fas fa-exclamation"></i> {{ rec.feasibility }} Feasibility</span>
+              {% else %}
+              <span class="badge bg-danger"><i class="fas fa-times"></i> {{ rec.feasibility }} Feasibility</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">
+              <i class="fas fa-lightbulb"></i>
+              Key Strengths:
+            </div>
+            <div class="info-value">{{ rec.reason }}</div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">
+              <i class="fas fa-clock"></i>
+              ROI Estimate:
+            </div>
+            <div class="info-value">
+              {% set roi = rec.roi_estimate %}
+              <div>
+                <!-- FIXED: Using CSS class instead of inline Jinja2 conditions -->
+                <strong class="roi-{{ roi.quality|lower|replace(' ', '-') }}">
+                  {{ roi.range }} ({{ roi.quality }})
+                </strong>
+
+                <!-- Probability Badge -->
+                <div style="margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <span class="badge {% if roi.probability >= 70 %}bg-success
+                                           {% elif roi.probability >= 50 %}bg-warning
+                                           {% else %}bg-danger{% endif %}">
+                    <i class="fas fa-chart-line"></i> {{ roi.probability }}% probability
+                  </span>
+
+                  <!-- Confidence indicator based on model accuracy -->
+                  <span class="badge bg-info" style="background: #17a2b8 !important;">
+                    <i class="fas fa-microscope"></i> {{ roi.confidence }}% model confidence
+                  </span>
+                </div>
+
+                <!-- Market Position -->
+                <div style="margin-top: 6px;">
+                  <small class="text-muted">
+                    <i class="fas fa-chart-bar"></i> {{ roi.market_position }}
+                  </small>
+                </div>
+
+                <!-- Risk-Adjusted Timeline (Tooltip) -->
+                <div style="margin-top: 4px;" title="Risk-adjusted ROI timeline based on location score">
+                  <small style="color: #666;">
+                    <i class="fas fa-balance-scale"></i>
+                    Risk-adjusted: ~{{ roi.risk_adjusted_months }} months
+                  </small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">
+              <i class="fas fa-exclamation-triangle"></i>
+              Potential Risks:
+            </div>
+            <div class="info-value">
+              <ul class="risk-list">
+                {% for risk in rec.risks %}
+                <li><i class="fas fa-circle"></i> {{ risk }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">
+              <i class="fas fa-chart-pie"></i>
+              Detailed Analysis:
+            </div>
+            <div class="info-value">
+              <button class="btn btn-sm btn-outline-primary" onclick="toggleAnalysis(this, 'analysis-{{ rec.rank }}')">
+                <i class="fas fa-eye"></i> View Factor Breakdown
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hidden detailed analysis section -->
+        <div id="analysis-{{ rec.rank }}" class="analysis-breakdown" style="display: none;">
+          <div class="breakdown-title">
+            <i class="fas fa-microscope"></i> Factor-by-Factor Analysis
+          </div>
+          <div class="breakdown-grid">
+            <div class="breakdown-item">
+              <div class="breakdown-header">
+                <i class="fas fa-users"></i>
+                <span>Population Score</span>
+              </div>
+              <div class="breakdown-score">{{ rec.breakdown.population_score }}/35</div>
+              <div class="breakdown-bar">
+                <!-- FIXED: Using Jinja2 expression properly -->
+                <div class="breakdown-fill" style="width: {{ (rec.breakdown.population_score / 25 * 100)|round }}%;">
+                </div>
+              </div>
+              <div class="breakdown-detail">
+                <!-- FIXED: Replaced format_number with built-in format -->
+                Population: {{ "{:,.0f}".format(rec.population|int) }} residents
+              </div>
+            </div>
+
+            <div class="breakdown-item">
+              <div class="breakdown-header">
+                <i class="fas fa-store-slash"></i>
+                <span>Competition Score</span>
+              </div>
+              <div class="breakdown-score">{{ rec.breakdown.competition_score }}/25</div>
+              <div class="breakdown-bar">
+                <!-- FIXED: 25 na ang denominator, dili 20 -->
+                <div class="breakdown-fill" style="width: {{ (rec.breakdown.competition_score / 25 * 100)|round }}%;">
+                </div>
+              </div>
+              <div class="breakdown-detail">
+                Business Density: {{ rec.breakdown.business_density }} per 1K residents
+              </div>
+            </div>
+          
+          </div>
+        </div> {% endfor %}
+      </div>
+
+      <!-- Interactive Map with Feasibility Visualization -->
+      <div class="section-card">
+        <h2 class="section-title">
+          <i class="fas fa-globe"></i>
+          Geospatial Feasibility Analysis Map
+        </h2>
+
+        <!-- Map Legend -->
+        <div class="map-legend">
+          <div class="legend-item">
+            <div class="legend-color high"></div>
+            <span><strong>High Feasibility</strong> (Score ≥ 75)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color medium"></div>
+            <span><strong>Medium Feasibility</strong> (Score 55-74)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color low"></div>
+            <span><strong>Low Feasibility</strong> (Score < 55)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color top"></div>
+            <span><strong>Top 3 Recommendation</strong> (★ Highlighted)</span>
+          </div>
+        </div>
+
+        <div id="map"></div>
+      </div>
+
+      <!-- All Results Table -->
+      <div class="section-card">
+        <h2 class="section-title">
+          <i class="fas fa-table"></i>
+          Complete Analysis Results
+        </h2>
+
+        <div class="table-container">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Barangay</th>
+                <th>Population</th>
+                <th>Businesses</th>
+                <th>Score</th>
+                <th>Feasibility</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for result in report.all_results %}
+              <tr>
+                <td><strong>#{{ loop.index }}</strong></td>
+                <td><strong>{{ result.barangay }}</strong></td>
+                <td>{{ "{:,.0f}".format(result.population) }}</td>
+                <td>{{ result.business_count }} businesses</td>
+                <td><strong>{{ result.score }}</strong>/100</td>
+                <td>
+                  {% if result.feasibility == 'High' %}
+                  <span class="badge bg-success">{{ result.feasibility }}</span>
+                  {% elif result.feasibility == 'Medium' %}
+                  <span class="badge bg-warning">{{ result.feasibility }}</span>
+                  {% else %}
+                  <span class="badge bg-danger">{{ result.feasibility }}</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <button onclick="window.print()" class="btn-download">
+          <i class="fas fa-print"></i>
+          Print Report
+        </button>
+
+        <a href="/" class="btn-download" style="text-decoration: none;">
+          <i class="fas fa-redo"></i>
+          New Analysis
+        </a>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script id="report-data" type="application/json">
+    {
+        "topRecommendations": {{ report.top_recommendations|tojson }},
+        "allResults": {{ report.all_results|tojson }}
+    }
+</script>
+
+    <script>
+      (function () {
+        // Load data from JSON script tag
+        const dataElement = document.getElementById('report-data');
+        const data = JSON.parse(dataElement.textContent);
+        const topRecommendationsData = data.topRecommendations;
+        const allResultsData = data.allResults;
+
+        // Initialize map centered on Barobo
+        const map = L.map('map').setView([8.5353, 126.1194], 12);
+
+
+        // Add tile layer
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 18,
+          attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Color mapping for feasibility levels
+        const colorMap = {
+          'High': '#2e7d32',
+          'Medium': '#f57c00',
+          'Low': '#c62828'
+        };
+
+        // Text color mapping for labels
+        const textColorMap = {
+          'High': '#1b5e20',
+          'Medium': '#e65100',
+          'Low': '#b71c1c'
+        };
+
+        // Icon mapping for top recommendations
+        const iconMap = {
+          1: '🥇',
+          2: '🥈',
+          3: '🥉'
+        };
+
+        // Create a feature group for markers
+        const markers = L.featureGroup();
+
+        // Add markers for all locations - using allResultsData
+        allResultsData.forEach(result => {
+          const color = colorMap[result.feasibility];
+          const textColor = textColorMap[result.feasibility];
+
+          // Check if this is a top recommendation - using topRecommendationsData
+          const topRec = topRecommendationsData.find(r => r.barangay === result.barangay);
+          const isTop = topRec !== undefined;
+
+          // Create marker with custom styling
+          const marker = L.circleMarker([result.lat, result.lon], {
+            color: 'white',
+            fillColor: color,
+            fillOpacity: 0.9,
+            weight: isTop ? 4 : 2,
+            radius: isTop ? 18 : 12,
+            className: `feasibility-marker-${result.feasibility.toLowerCase()}`
+          }).addTo(map);
+
+          // Add label with feasibility text beside the circle
+          const labelText = result.feasibility;
+
+          // Create a div for the label
+          const labelDiv = L.divIcon({
+            className: 'feasibility-label',
+            html: `<div style="
+                    background-color: ${color}20;
+                    color: ${textColor};
+                    font-weight: 700;
+                    font-size: 12px;
+                    padding: 4px 10px;
+                    border-radius: 20px;
+                    border: 2px solid ${color};
+                    white-space: nowrap;
+                    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+                    backdrop-filter: blur(2px);
+                    ${isTop ? 'font-weight: 800;' : ''}
+                ">${isTop ? iconMap[topRec.rank] + ' ' : ''}${labelText}</div>`,
+            iconSize: [null, null],
+            iconAnchor: [0, 12]
+          });
+
+          // Position the label to the right of the circle
+          const label = L.marker([result.lat, result.lon + 0.0018], {
+            icon: labelDiv,
+            interactive: false,
+            zIndexOffset: 1000
+          }).addTo(map);
+
+          // Create custom popup content
+          const popupContent = `
+                <div class="feasibility-marker-popup">
+                    <h6 style="color: ${color}; border-bottom-color: ${color};">
+                        ${isTop ? iconMap[topRec.rank] + ' ' : ''}<i class="fas fa-map-marker-alt"></i> ${result.barangay}
+                    </h6>
+                    
+                    <table>
+                        <tr>
+                            <td><strong>Feasibility:</strong></td>
+                            <td style="text-align: right; font-weight: 700; color: ${color};">${result.feasibility}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Score:</strong></td>
+                            <td style="text-align: right;">${result.score}/100</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Population:</strong></td>
+                            <td style="text-align: right;">${result.population.toLocaleString()}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Businesses:</strong></td>
+                            <td style="text-align: right;">${result.business_count}</td>
+                        </tr>
+                    </table>
+                    
+                    <div class="feasibility-badge" style="background: ${color};">
+                        ${result.feasibility} Feasibility
+                    </div>
+                    
+                    ${isTop ? `
+                        <div class="top-indicator">
+                            <strong style="color: #00695c;">⭐ Top ${topRec.rank} Recommendation</strong>
+                            <p style="margin: 8px 0 0 0; font-size: 0.85rem; color: #666;">
+                                ${topRec.reason}
+                            </p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+          marker.bindPopup(popupContent, {
+            maxWidth: 320,
+            className: `feasibility-popup-${result.feasibility.toLowerCase()}`
+          });
+
+          // Add hover effects for marker only
+          marker.on('mouseover', function () {
+            this.setStyle({
+              radius: isTop ? 22 : 16,
+              fillOpacity: 1
+            });
+          });
+
+          marker.on('mouseout', function () {
+            this.setStyle({
+              radius: isTop ? 18 : 12,
+              fillOpacity: 0.9
+            });
+          });
+
+          markers.addLayer(marker);
+        });
+
+        // Fit map to show all markers
+        const bounds = markers.getBounds();
+        if (bounds.isValid()) {
+          map.fitBounds(bounds.pad(0.2));
+        }
+
+        // Add scale bar
+        L.control.scale({ imperial: false, metric: true }).addTo(map);
+      })();
+
+      // Toggle analysis function - declared globally
+      function toggleAnalysis(button, id) {
+        const element = document.getElementById(id);
+
+        // Safety check - kung walay element, undang
+        if (!element) {
+          console.error('Element not found:', id);
+          return;
+        }
+
+        // Toggle ang display
+        if (element.style.display === 'none' || element.style.display === '') {
+          element.style.display = 'block';
+          button.innerHTML = '<i class="fas fa-eye-slash"></i> Hide Factor Breakdown';
+        } else {
+          element.style.display = 'none';
+          button.innerHTML = '<i class="fas fa-eye"></i> View Factor Breakdown';
+        }
+      }
+    </script>
+</body>
+
+</html>
