@@ -751,12 +751,34 @@ def get_model_history():
         pass
     return []
 
-def train_model_with_dataset():
+def get_upload_excel_files() -> List[str]:
+    """Return available Excel files from uploads directory."""
+    if not os.path.exists(UPLOAD_FOLDER):
+        return []
+    files = []
+    for name in os.listdir(UPLOAD_FOLDER):
+        lower = name.lower()
+        if lower.endswith(".xlsx") or lower.endswith(".xls"):
+            files.append(name)
+    return sorted(files)
+
+
+def train_model_with_dataset(selected_upload_file: str = None):
     """Train the model using the Excel dataset WITHOUT data leakage"""
     try:
-        # Load dataset: choose the richest available schema for modeling.
-        candidate_files = ["data_cleaned_categorized.xlsx", "data_with_subcategories.xlsx", "data_cleaned.xlsx"]
-        available_files = [f for f in candidate_files if os.path.exists(f)]
+        # Build candidate dataset paths. If admin selected an uploads file,
+        # prioritize it first.
+        candidate_paths = []
+        if selected_upload_file:
+            safe_name = secure_filename(selected_upload_file)
+            selected_path = os.path.join(UPLOAD_FOLDER, safe_name)
+            if not os.path.exists(selected_path):
+                return {'success': False, 'error': f'Selected upload file not found: {safe_name}'}
+            candidate_paths.append(selected_path)
+
+        fallback_paths = ["data_with_subcategories.xlsx", "data_cleaned_categorized.xlsx", "data_cleaned.xlsx"]
+        candidate_paths.extend([p for p in fallback_paths if p not in candidate_paths])
+        available_files = [f for f in candidate_paths if os.path.exists(f)]
         if not available_files:
             return {'success': False, 'error': 'Dataset not found'}
         
@@ -1049,11 +1071,13 @@ def admin_dashboard():
     dataset_info = get_dataset_info()
     model_info = model_loader.get_model_info()
     model_exists = os.path.exists('business_feasibility_model_no_leakage.pkl')
+    upload_files = get_upload_excel_files()
     
     return render_template("admin_dashboard.html",
                          dataset_info=dataset_info,
                          model_info=model_info,
                          model_exists=model_exists,
+                         upload_files=upload_files,
                          current_date=datetime.now().strftime("%B %d, %Y"))
 
 @app.route('/admin/upload-dataset', methods=['POST'])
@@ -1134,7 +1158,8 @@ def retrain_model():
     if not session.get('admin_logged_in'):
         return redirect(url_for('admin_login'))
     
-    result = train_model_with_dataset()
+    selected_upload_file = request.args.get('upload_file', '').strip()
+    result = train_model_with_dataset(selected_upload_file if selected_upload_file else None)
     
     if result['success']:
         # Reload the model

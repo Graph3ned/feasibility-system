@@ -241,7 +241,7 @@
                     <form action="/admin/upload-dataset" method="POST" enctype="multipart/form-data">
                         <div class="mb-3">
                             <input type="file" class="form-control" name="file" accept=".xlsx,.xls" required>
-                            <small class="text-muted">Upload Excel file with Barangay, Population, Business, New Capital Investment, Main Office - Barangay columns</small>
+                            <small class="text-muted">Upload Excel with required columns: Population, Business (or Business_Name), New Capital investment, Main Office - Barangay. Optional: Barangay, Business_Type, Business_Subcategory, or Business Type &gt; Subcategory.</small>
                         </div>
                         <button type="submit" class="btn-action">
                             <i class="fas fa-upload"></i> Upload Dataset
@@ -251,9 +251,20 @@
                 
                 <div class="col-md-6">
                     <h6 class="mb-3"><i class="fas fa-brain"></i> Model Training</h6>
-                    <a href="/admin/retrain-model" class="btn-action" onclick="return confirm('Retrain model with current dataset? This may take a few seconds.')">
-                        <i class="fas fa-sync-alt"></i> Retrain Model
-                    </a>
+                    <form action="/admin/retrain-model" method="GET" class="mb-2">
+                        <div class="mb-2">
+                            <label for="upload_file" class="form-label mb-1"><small>Choose upload file for retraining</small></label>
+                            <select class="form-select" id="upload_file" name="upload_file">
+                                <option value="">Auto-select best dataset</option>
+                                {% for file_name in upload_files %}
+                                    <option value="{{ file_name }}">{{ file_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-action retrain-btn">
+                            <i class="fas fa-sync-alt"></i> Retrain Model
+                        </button>
+                    </form>
                     <a href="/admin/view-data" class="btn-action" style="background: #2196f3;">
                         <i class="fas fa-eye"></i> View Dataset
                     </a>
@@ -304,9 +315,11 @@
         });
         
         // Add loading state on retrain button
-        document.querySelector('a[href="/admin/retrain-model"]')?.addEventListener('click', function(e) {
-            if (confirm('Retrain model with current dataset? This may take a few seconds.')) {
+        document.querySelector('.retrain-btn')?.addEventListener('click', function(e) {
+            if (confirm('Retrain model with selected dataset? This may take a few seconds.')) {
                 this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Training...';
+            } else {
+                e.preventDefault();
             }
         });
     </script>
